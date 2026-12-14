@@ -1,0 +1,15 @@
+"""Inteiro de 64 bits (o Int do GraphQL tem só 32). Mapeado para graphql.Int64 no gqlgen.yml."""
+scalar Int64
+
+type Order {
+  id: ID!
+  customerName: String!
+  "Valor em centavos."
+  totalCents: Int64!
+  "RFC3339 UTC, ex.: 2026-12-14T12:00:00.123456Z"
+  createdAt: String!
+}
+
+type Query {
+  listOrders: [Order!]!
+}

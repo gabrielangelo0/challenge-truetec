@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "github.com/gabrielangelo0/orders-challenge/gen/order/v1;orderv1";
+
+// Mesmos campos/valores do REST e do GraphQL.
+message Order {
+  string id = 1;            // UUID v4
+  string customer_name = 2;
+  int64 total_cents = 3;    // valor em centavos
+  string created_at = 4;    // RFC3339 UTC (ex.: 2026-12-14T12:00:00.123456Z)
+}
+
+message ListOrdersRequest {}
+
+message ListOrdersResponse {
+  repeated Order orders = 1;
+}
+
+service OrderService {
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+}

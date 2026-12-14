@@ -1,0 +1,51 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-orders}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orders}
+      POSTGRES_DB: ${POSTGRES_DB:-orders}
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # os dados sobrevivem a novos `up`
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    # o banco não publica porta no host, para não brigar com um Postgres local
+
+  migrate:
+    image: migrate/migrate:v4.18.1
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations:ro
+    command:
+      - -path=/migrations
+      - -database=postgres://${POSTGRES_USER:-orders}:${POSTGRES_PASSWORD:-orders}@db:5432/${POSTGRES_DB:-orders}?sslmode=disable
+      - up
+    restart: "no"
+    # se a migração falhar, o erro vai para o log, o container sai com código != 0
+    # e a app não inicia (depends_on abaixo)
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-orders}:${POSTGRES_PASSWORD:-orders}@db:5432/${POSTGRES_DB:-orders}?sslmode=disable
+      REST_ADDR: ":8080"
+      GRAPHQL_ADDR: ":8081"
+      GRPC_ADDR: ":50051"
+    ports:
+      - "${REST_PORT:-8080}:8080"        # REST
+      - "${GRAPHQL_PORT:-8081}:8081"     # GraphQL (/query e playground em /)
+      - "${GRPC_PORT:-50051}:50051"     # gRPC
+    restart: unless-stopped
+
+volumes:
+  pgdata:

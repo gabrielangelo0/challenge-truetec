@@ -1,0 +1,32 @@
+### Funciona com a extensão REST Client do VS Code ou o HTTP Client do JetBrains
+@host = http://localhost:8080
+
+### 1) Criar o pedido A
+POST {{host}}/order
+Content-Type: application/json
+
+{
+  "customer_name": "Maria Silva",
+  "total_cents": 15990
+}
+
+### 2) Criar o pedido B
+POST {{host}}/order
+Content-Type: application/json
+
+{
+  "customer_name": "João Souza",
+  "total_cents": 4200
+}
+
+### 3) Listar pedidos (REST)
+GET {{host}}/order
+
+### Nome vazio deve dar 400
+POST {{host}}/order
+Content-Type: application/json
+
+{
+  "customer_name": "",
+  "total_cents": 100
+}
